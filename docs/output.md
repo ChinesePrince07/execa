@@ -171,7 +171,9 @@ await execa({stdin: 'ignore', stdout: 'ignore', stderr: 'ignore'})`npm run build
 
 To prevent high memory consumption, a maximum output size can be set using the [`maxBuffer`](api.md#optionsmaxbuffer) option. It defaults to 100MB.
 
-When this threshold is hit, [`error.isMaxBuffer`](api.md#errorismaxbuffer) becomes `true` and the subprocess is terminated with the [`killSignal`](api.md#optionskillsignal) option. The truncated output is still available using [`error.stdout`](api.md#resultstdout), [`error.stderr`](api.md#resultstderr) and [`error.ipcOutput`](api.md#resultipcoutput).
+A buffer-limit failure sets [`error.isMaxBuffer`](api.md#errorismaxbuffer) to `true`. If the limit is enforced while the subprocess runs, Execa terminates it using the [`killSignal`](api.md#optionskillsignal) option. The truncated output is still available using [`error.stdout`](api.md#resultstdout), [`error.stderr`](api.md#resultstderr) and [`error.ipcOutput`](api.md#resultipcoutput).
+
+With [synchronous methods](execution.md#synchronous-execution), `maxBuffer.stdout` limits the combined piped output while the subprocess runs. Lower limits for other buffered file descriptors are checked after it exits. For example, a subprocess that exceeds `maxBuffer.stderr` but stays within the combined limit can still exit normally.
 
 This is measured:
 - By default: in [characters](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length).
